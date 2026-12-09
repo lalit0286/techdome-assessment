@@ -8,7 +8,7 @@ Six role consoles (front office, optometrist, doctor, counselor, billing, admin)
 
 ## Logins
 
-All seven users share the password from `SEED_PASSWORD` (default in `.env.example`: `eye@2026`).
+All seven users share the password from `SEED_PASSWORD` (default in `.env.example`: `Techdome@2026`).
 
 | Username | Role | Lands on |
 |---|---|---|
