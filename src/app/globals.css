@@ -1,0 +1,54 @@
+@import "tailwindcss";
+
+/* Design tokens from the spec */
+@theme {
+  --color-primary: #4f46e5;
+  --color-primary-dark: #4338ca;
+  --color-primary-soft: #e0e7ff;
+  --color-accent: #0ea5e9;
+  --color-accent-bg: #cffafe;
+  --color-accent-ink: #0e7490;
+  --color-bg: #eef0fb;
+  --color-ink: #1e1b4b;
+  --color-muted: #5b5f7a;
+  --color-line: #d9dcef;
+  --color-re: #1d4ed8;
+  --color-le: #b45309;
+  --color-allergy: #9f1c14;
+  --color-allergy-bg: #fdecec;
+  --color-success: #15803d;
+  --color-warn: #b45309;
+  --color-warn-bg: #fef3c7;
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html, body { background: var(--color-bg); color: var(--color-ink); }
+body { font-size: 14px; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+
+@layer components {
+.input {
+  @apply h-9 w-full rounded-md border border-line bg-white px-2.5 text-sm text-ink placeholder:text-muted/70 focus:border-primary focus:outline-none;
+}
+.input:disabled { @apply bg-slate-50 text-muted; }
+.input-flag { @apply border-warn bg-warn-bg; }
+.btn { @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50; }
+.btn-primary { @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 bg-primary text-white hover:bg-primary-dark; }
+.btn-ghost { @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 border border-line bg-white text-ink hover:bg-primary-soft; }
+.btn-danger { @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 bg-allergy text-white hover:opacity-90; }
+.btn-success { @apply inline-flex h-9 items-center justify-center gap-1.5 rounded-md px-3.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 bg-success text-white hover:opacity-90; }
+.card { @apply rounded-lg border border-line bg-white shadow-sm; }
+.card-h { @apply flex items-center justify-between border-b border-line px-4 py-2.5 text-sm font-semibold; }
+.label { @apply mb-1 block text-xs font-medium text-muted; }
+.chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium; }
+.tbl { @apply w-full text-sm; }
+.tbl th { @apply border-b border-line px-2 py-2 text-left text-xs font-semibold uppercase tracking-wide text-muted; }
+.tbl td { @apply border-b border-line/60 px-2 py-1.5 align-middle; }
+.auto { @apply bg-accent-bg text-accent-ink; }
+
+}
+
+@media print {
+  .no-print { display: none !important; }
+  body { background: white; }
+}
