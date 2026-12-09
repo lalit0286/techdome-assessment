@@ -131,7 +131,17 @@ function Registration({ today, onRegistered }: { today: string; onRegistered: (p
   );
 }
 
-function VisitCreator({ selected, setSelected }: { selected: any; setSelected: (p: any) => void }) {
+function VisitCreator({
+  selected,
+  setSelected,
+  refreshKey,
+  onVisitCreated,
+}: {
+  selected: any;
+  setSelected: (p: any) => void;
+  refreshKey: number;
+  onVisitCreated: () => void;
+}) {
   const { data: lk } = useApi<any>("/api/lookups");
   const [q, setQ] = useState("");
   const [results, setResults] = useState<any[]>([]);
@@ -150,7 +160,16 @@ function VisitCreator({ selected, setSelected }: { selected: any; setSelected: (
       clearTimeout(t);
       c.abort();
     };
-  }, [q]);
+  }, [q, refreshKey]);
+  // A new registration: clear the search so the newest patients (including this one) list at the top.
+  useEffect(() => {
+    if (refreshKey) setQ("");
+  }, [refreshKey]);
+  // Don't carry the previous patient's visit message or error over to a newly selected patient.
+  useEffect(() => {
+    setMsg(null);
+    setErr(null);
+  }, [selected?.id]);
   useEffect(() => {
     if (lk && doctorId === "") setDoctorId(lk.doctors[0]?.id ?? "");
   }, [lk, doctorId]);
@@ -210,6 +229,7 @@ function VisitCreator({ selected, setSelected }: { selected: any; setSelected: (
                 try {
                   const r = await post("/api/visits", { patientId: selected.id, doctorId });
                   setMsg(r);
+                  onVisitCreated();
                 } catch (e) {
                   setErr((e as Error).message);
                 }
@@ -232,8 +252,7 @@ function VisitCreator({ selected, setSelected }: { selected: any; setSelected: (
   );
 }
 
-function TodayList() {
-  const { data } = useApi<any>("/api/queue", { poll: 5000 });
+function TodayList({ data }: { data: any }) {
   return (
     <Card title="Today's visits" right={<Link href="/queue" className="text-xs font-normal text-primary">Queue board →</Link>}>
       <table className="tbl">
@@ -270,6 +289,8 @@ function FrontOffice() {
   const { data: lk } = useApi<any>("/api/lookups");
   const [selected, setSelected] = useState<any>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [patientsVersion, setPatientsVersion] = useState(0);
+  const { data: queue, reload: reloadQueue } = useApi<any>("/api/queue", { poll: 5000 });
   if (!lk) return null;
   return (
     <div className="space-y-4">
@@ -280,11 +301,12 @@ function FrontOffice() {
           onRegistered={(p) => {
             setFlash(`Registered ${p.firstName} ${p.lastName} · UHID ${p.uhid} · age ${p.age}`);
             setSelected(p);
+            setPatientsVersion((v) => v + 1);
           }}
         />
-        <VisitCreator selected={selected} setSelected={setSelected} />
+        <VisitCreator selected={selected} setSelected={setSelected} refreshKey={patientsVersion} onVisitCreated={reloadQueue} />
       </div>
-      <TodayList />
+      <TodayList data={queue} />
     </div>
   );
 }
